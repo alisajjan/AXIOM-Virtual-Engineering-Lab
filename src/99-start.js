@@ -1,0 +1,1 @@
+storeB();refresh();requestAnimationFrame(loopB);
