@@ -1,0 +1,8 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync(process.argv[2]||'index.html','utf8');
+const js=html.split('<script type="text/javascript">\n(()=>{\n').pop().split('\n})();</script>')[0];
+const nodes={},events={},storage=new Map(),noop=()=>{};
+for(const [,id] of html.matchAll(/id="([^"]+)"/g))nodes[id]={hidden:false,querySelector:()=>null,dataset:{},classList:{add:noop,remove:noop,toggle:noop},style:{},clientWidth:390,clientHeight:335,addEventListener(e,f){events[e]=f},getContext(t){return t==='2d'?new Proxy({},{get:(o,k)=>o[k]||(String(k).includes('Gradient')?()=>({addColorStop:noop}):noop)}):null}};
+const context={setTimeout,clearTimeout,console,performance,assert,document:{getElementById:i=>nodes[i]},window:{addEventListener:noop},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},requestAnimationFrame:noop,Blob,URL,TextEncoder,structuredClone};
+vm.runInNewContext(js+'\n'+fs.readFileSync('tests/r22.js','utf8'),context);
+vm.runInNewContext(js+'\nassert.equal(leaderboard22.length,2);assert.equal(leaderboard22[0].name,"Mira");console.log("PASS local pilot reload")',{...context});
